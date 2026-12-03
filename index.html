@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GIABAO Wedding"><title>GIABAO Wedding · Studio Flow</title>
 
@@ -374,6 +374,7 @@ body.mo{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .ov{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);overscroll-behavior:contain;touch-action:pan-y}
 .md{max-height:calc(var(--vvh,100dvh) - 14px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .md input,.md select,.md textarea{scroll-margin:90px 0}
+.ov{left:var(--vvl,0px)!important;right:auto!important;width:var(--vvw,100%)!important;max-width:100%;overflow:hidden;box-sizing:border-box}html:has(body.mo){overflow:hidden}.md{min-width:0;box-sizing:border-box;max-width:min(540px,100%);overflow-x:clip;touch-action:pan-y}.md .seg{touch-action:pan-x pan-y}.md *{min-width:0;box-sizing:border-box;max-width:100%}.md .xc{max-width:34px}.md svg,.md img,.md canvas{max-width:100%}
 .ddv{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 12px 8px;font-size:12.5px;color:var(--mut);cursor:pointer;border-radius:10px}.ddv:hover{background:var(--soft)}.ddv b{color:var(--fg);font-weight:600}
 .verl{margin:0;padding:0;list-style:none}.verl li{padding:9px 0;border-top:1px solid var(--bd);font-size:13.5px;line-height:1.45}.verl li:first-child{border-top:0}.verl b{display:inline-block;min-width:44px;color:var(--ac)}
 </style></head><body>
@@ -484,9 +485,10 @@ function setup(){$('#nav').hidden=true;const u=ls.g('sf_url')||SUPABASE_URL,k=ls
  $('#main').innerHTML=`<div class="auth card"><img class="alogo" src="${LOGO}" alt="GIABAO"><h2>Kết nối Supabase</h2><p class="mut">Supabase → Settings → API Keys: dán Project URL và <b>Publishable key</b>. Không dùng khóa Secret.</p><input id="u" placeholder="https://xxxx.supabase.co" value="${esc(u)}"><input id="k" placeholder="sb_publishable_..." value="${esc(k)}"><p id="err" style="color:var(--bad);font-size:14px"></p><div class="bar"><button class="b p" data-a="saveCfg">Lưu và kết nối</button><button class="b" data-a="reload">Hủy</button><button class="b" data-a="resetCfg">Xóa cấu hình đã lưu</button></div></div>`}
 function emDef(){let v='';try{v=localStorage.getItem('gb_email')||''}catch(x){}return v.endsWith('@gmail.com')?v.slice(0,-10):v}
 function emFix(v){v=String(v||'').trim().toLowerCase();if(v.endsWith('@gmail.com')){const h=v.slice(0,-10);if(h.includes('@'))v=h}if(!v.includes('@'))v+='@gmail.com';try{localStorage.setItem('gb_email',v)}catch(x){}return v}
-(()=>{const root=document.documentElement,v=window.visualViewport,sync=()=>{if(!v)return;root.style.setProperty('--vvh',Math.round(v.height)+'px');root.style.setProperty('--vvt',Math.round(v.offsetTop)+'px')};
+(()=>{const root=document.documentElement,v=window.visualViewport,sync=()=>{if(!v)return;root.style.setProperty('--vvh',Math.round(v.height)+'px');root.style.setProperty('--vvt',Math.round(v.offsetTop)+'px');root.style.setProperty('--vvw',Math.round(v.width)+'px');root.style.setProperty('--vvl',Math.round(v.offsetLeft)+'px');if(document.body.classList.contains('mo')&&(window.scrollX||0)!==0)window.scrollTo(0,window.scrollY)};
  if(v){v.addEventListener('resize',sync);v.addEventListener('scroll',sync);sync()}
  let y=0,locked=false;const chk=()=>{const open=!!document.querySelector('#modal .ov');if(open&&!locked){y=window.scrollY||0;document.body.style.top=-y+'px';document.body.classList.add('mo');locked=true}else if(!open&&locked){document.body.classList.remove('mo');document.body.style.top='';window.scrollTo(0,y);locked=false}};
+ document.addEventListener('touchmove',e=>{if(document.body.classList.contains('mo')&&!e.target.closest('.md'))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
  const m0=$('#modal');if(m0&&typeof MutationObserver!='undefined')new MutationObserver(chk).observe(m0,{childList:true})})();
 (()=>{const md=$('#modal');if(!md||typeof MutationObserver=='undefined')return;new MutationObserver(()=>{md.querySelectorAll('.md').forEach(m=>{if(!m.querySelector(':scope>.xc'))m.insertAdjacentHTML('afterbegin','<button type="button" class="xc" data-a="close" aria-label="Đóng">×</button>')})}).observe(md,{childList:true,subtree:true})})();
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#modal')&&$('#modal').innerHTML)A.close()});
