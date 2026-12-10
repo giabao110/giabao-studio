@@ -216,7 +216,7 @@ li.kg{font-style:italic;color:var(--ac)}li.kg::before{content:'* '}
 .tbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.tbtn:disabled:hover{transform:none;border-color:var(--bd)}
 .tsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tout{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}.tout img{max-width:240px;border-radius:12px;border:1px solid var(--bd)}.tout textarea{min-height:180px;font-size:13.5px;line-height:1.5}
-.qrs{grid-template-columns:minmax(280px,380px) 1fr;gap:18px;align-items:center}.qrs img{width:100%;max-width:380px;max-height:none;background:#fff;padding:6px}.qrs textarea{min-height:56px}.qrs .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qrs{grid-template-columns:minmax(280px,380px) 1fr;gap:18px;align-items:center}.qrs img{width:100%;max-width:380px;max-height:none;box-sizing:border-box;padding:0;border:1px solid var(--bd);border-radius:14px;background:#fff}.qrs textarea{min-height:56px}.qrs .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 /* 14. Chuyển động nhẹ */
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -425,7 +425,13 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v78',APP_DATE='10/12/2026 17:55',CHANGES=[
+const APP_VER='v84',APP_DATE='10/12/2026 19:10',CHANGES=[
+['v84','QR cá nhân/Hộ KD dùng đúng mẫu VietQR như QR chuyển khoản của thợ; nếu không tải được thì tự vẽ mẫu dự phòng','10/12/2026 19:10'],
+['v83','QR: nền trắng như VietQR gốc, đủ thông tin (VietQR, ngân hàng, tên, STK, số tiền, nội dung) cho cả hiển thị, copy và lưu hình','10/12/2026 19:00'],
+['v82','QR: viền nền gradient đỏ giống màn đăng nhập (QR vẫn nền trắng để quét tốt), cả trên màn hình và ảnh lưu','10/12/2026 18:45'],
+['v81','QR tự vẽ ngay trong app (không phụ thuộc mạng/web ngoài): Copy hình vào clipboard được ngay, QR hiện tức thì','10/12/2026 18:30'],
+['v80','Công cụ QR: bỏ 2 nút copy trên cùng; Copy hình (sáng) và Copy lời nhắn tách riêng','10/12/2026 18:15'],
+['v79','Công cụ QR: thêm 2 nút sáng Copy QR cá nhân / Copy QR Hộ KD mặc định (không kèm tiền)','10/12/2026 18:05'],
 ['v78','Công cụ QR: hình QR to hơn, bố cục cân đối trên Mac và iPhone','10/12/2026 17:55'],
 ['v77','QR: số tiền tự chấm phân cách, thêm lời nhắn gửi kèm, nút Lưu hình QR (ảnh 1080px gửi mạng xã hội)','10/12/2026 17:45'],
 ['v76','Công cụ: QR cá nhân / Hộ KD đưa lên đầu tab, hiện sẵn QR mặc định, nhập số tiền + nội dung rồi bấm Tạo QR mới đổi','10/12/2026 17:30'],
@@ -1152,9 +1158,9 @@ const TLD={bank:'',acc:'',holder:'',url_pick:'https://www.giabaophoto.com/blog-g
 const tcfg=()=>{let o;try{o={...TLD,...JSON.parse(ls.g('gb_tools')||'{}')}}catch(e){o={...TLD}}Object.keys(TLD).forEach(k=>{if(!String(o[k]||'').trim())o[k]=TLD[k]});return o};
 let TL={cid:'',bid:'',out:'',img:''};
 let QRS={gb:true,am:0,info:'GIABAO',msg:''};
-const qrsUrl=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return'https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(QRS.am?'&amount='+QRS.am:'')+(QRS.info?'&addInfo='+encodeURIComponent(QRS.info):'')};
-const qrsCard=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return`<div class="seg"><button class="${QRS.gb?'on':''}" data-a="qrsSel" data-v="gb">QR cá nhân · MB</button><button class="${QRS.gb?'':'on'}" data-a="qrsSel" data-v="kd">QR Hộ KD · VCB</button></div><div class="tout qrs"><img id="qrsimg" src="${qrsUrl()}" alt="QR"><div><input id="qra" inputmode="numeric" placeholder="Số tiền (để trống = không kèm)" value="${QRS.am?QRS.am.toLocaleString('vi-VN'):''}"><input id="qri" placeholder="Nội dung ngắn" value="${esc(QRS.info)}" style="margin-top:6px"><textarea id="qrm" rows="2" placeholder="Lời nhắn gửi kèm (không bắt buộc)" style="margin-top:6px">${esc(QRS.msg)}</textarea><div class="bar"><button class="b p" data-a="qrsMk">Tạo QR</button><button class="b" data-a="qrsCp">Copy hình + lời nhắn</button><button class="b" data-a="qrsSv">Lưu hình QR</button></div><p class="hint" style="margin:6px 0 0">${esc(a[2])}${QRS.am?' · '+vnd(QRS.am):''}</p></div></div>`};
-const qrsUpd=()=>{const e=document.querySelector('#qrtop');if(e)e.innerHTML=qrsCard()};
+const qrsUrl0=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return'https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(QRS.am?'&amount='+QRS.am:'')+(QRS.info?'&addInfo='+encodeURIComponent(QRS.info):'')};
+const qrsCard=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return`<div class="seg"><button class="${QRS.gb?'on':''}" data-a="qrsSel" data-v="gb">QR cá nhân · MB</button><button class="${QRS.gb?'':'on'}" data-a="qrsSel" data-v="kd">QR Hộ KD · VCB</button></div><div class="tout qrs"><img id="qrsimg" src="${QRS.src||''}" alt="QR"><div><input id="qra" inputmode="numeric" placeholder="Số tiền (để trống = không kèm)" value="${QRS.am?QRS.am.toLocaleString('vi-VN'):''}"><input id="qri" placeholder="Nội dung ngắn" value="${esc(QRS.info)}" style="margin-top:6px"><textarea id="qrm" rows="2" placeholder="Lời nhắn gửi kèm (không bắt buộc)" style="margin-top:6px">${esc(QRS.msg)}</textarea><div class="bar"><button class="b p" data-a="qrsMk">Tạo QR</button><button class="b p" data-a="qrsCp">Copy hình</button><button class="b" data-a="qrsMsg">Copy lời nhắn</button><button class="b" data-a="qrsSv">Lưu hình QR</button></div><p class="hint" style="margin:6px 0 0">${esc(a[2])}${QRS.am?' · '+vnd(QRS.am):''}</p></div></div>`};
+const qrsUpd=async()=>{const r=await qrRemote(QRS.gb,QRS.am,QRS.info);let bl=r&&typeof r!='string'?r:await qrLocal(QRS.gb,QRS.am,QRS.info);if(!bl)return;QRS.blob=bl;if(QRS.src&&QRS.src.startsWith('blob:'))try{URL.revokeObjectURL(QRS.src)}catch(e){}QRS.src=typeof r=='string'?r:URL.createObjectURL(bl);const e=document.querySelector('#qrtop');if(e){const dv=['#qra','#qri','#qrm'].map(k=>e.querySelector(k)?.value);e.innerHTML=qrsCard();['#qra','#qri','#qrm'].forEach((k,i)=>{const n=e.querySelector(k);if(n&&dv[i]!=null)n.value=dv[i]})}};
 const PLK='gb_pricelists';
 let PL=(()=>{try{const a=JSON.parse(ls.g(PLK)||'null');if(Array.isArray(a))return a}catch(e){}return['Combo ngày cưới','Pre-wedding Sài Gòn','Pre-wedding Đà Lạt','Dịch vụ lẻ 1 buổi'].map((n,i)=>({id:'pl'+(i+1),name:n,u1:'',u2:''}))})(),PLsel=(ls.g('gb_plsel')||''),QS={st:'',msg:'',url:'',blob:null,name:''};
 let PLdb=false;
@@ -1273,7 +1279,66 @@ async function qrGet(url){try{const r=await fetch(url);if(r.ok){const b=await r.
  try{const im=await new Promise((ok,no)=>{const x=new Image();x.crossOrigin='anonymous';x.onload=()=>ok(x);x.onerror=no;x.src=url});const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(0),'image/png'))}catch(e){}
  try{await new Promise((ok,no)=>{const x=new Image();x.onload=ok;x.onerror=no;x.src=url});return url}catch(e){}
  throw new Error('qr')}
-async function qrAcct(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];for(const bk of[a[0],a[3]]){try{return await qrGet('https://img.vietqr.io/image/'+bk+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(am?'&amount='+am:'')+(info?'&addInfo='+encodeURIComponent(info):''))}catch(e){}}toast('Không tạo được QR chuẩn, kiểm tra kết nối mạng rồi thử lại');return null}
+const QRE=(()=>{
+const TB={1:[10,1,16,0,0],2:[16,1,28,0,0],3:[26,1,44,0,0],4:[18,2,32,0,0],5:[24,2,43,0,0],6:[16,4,27,0,0],7:[18,4,31,0,0],8:[22,2,38,2,39],9:[22,3,36,2,37],10:[26,4,43,1,44],11:[30,1,50,4,51],12:[22,6,36,2,37]};
+const AP={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58]};
+const EXP=new Array(512),LOG=new Array(256);(()=>{let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+function rs(data,n){let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}
+ const r=new Array(n).fill(0);for(const d of data){const f=d^r.shift();r.push(0);for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)}return r}
+function enc(str){const bytes=[...new TextEncoder().encode(str)];let v=1;for(;v<=12;v++){const t=TB[v],cap=t[1]*t[2]+t[3]*t[4];if(4+(v>9?16:8)+8*bytes.length<=cap*8)break}
+ if(v>12)throw new Error('qr too long');const t=TB[v],cap=t[1]*t[2]+t[3]*t[4];
+ const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1)};
+ put(4,4);put(bytes.length,v>9?16:8);bytes.forEach(b=>put(b,8));
+ for(let i=0;i<4&&bits.length<cap*8;i++)bits.push(0);while(bits.length%8)bits.push(0);
+ const dc=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];dc.push(b)}
+ for(let p=0;dc.length<cap;p++)dc.push(p%2?0x11:0xEC);
+ const blocks=[];let o=0;for(let i=0;i<t[1]+t[3];i++){const len=i<t[1]?t[2]:t[4];blocks.push(dc.slice(o,o+len));o+=len}
+ const ecs=blocks.map(b=>rs(b,t[0]));const out=[];const mx=Math.max(t[2],t[4]);
+ for(let i=0;i<mx;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+ for(let i=0;i<t[0];i++)ecs.forEach(e=>out.push(e[i]));
+ const size=17+4*v,M=Array.from({length:size},()=>new Array(size).fill(false)),F=Array.from({length:size},()=>new Array(size).fill(false));
+ const sf=(x,y,d)=>{if(x>=0&&y>=0&&x<size&&y<size){M[y][x]=d;F[y][x]=true}};
+ for(let i=0;i<size;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+ const fin=(x,y)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));sf(x+dx,y+dy,d!=2&&d!=4)}};
+ fin(3,3);fin(size-4,3);fin(3,size-4);
+ const ap=AP[v];for(let i=0;i<ap.length;i++)for(let j=0;j<ap.length;j++){if((i==0&&j==0)||(i==0&&j==ap.length-1)||(i==ap.length-1&&j==0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}
+ const fmt=mask=>{const data=mask;let rem=data;for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>9)*0x537);const b=((data<<10)|rem)^0x5412,g=i=>((b>>i)&1)==1;
+  for(let i=0;i<=5;i++)sf(8,i,g(i));sf(8,7,g(6));sf(8,8,g(7));sf(7,8,g(8));for(let i=9;i<15;i++)sf(14-i,8,g(i));
+  for(let i=0;i<8;i++)sf(size-1-i,8,g(i));for(let i=8;i<15;i++)sf(8,size-15+i,g(i));sf(8,size-8,true)};
+ fmt(0);
+ if(v>=7){let rem=v;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>11)*0x1F25);const b=(v<<12)|rem;for(let i=0;i<18;i++){const bit=((b>>i)&1)==1,a=size-11+i%3,c=Math.floor(i/3);sf(a,c,bit);sf(c,a,bit)}}
+ let i=0;for(let r=size-1;r>=1;r-=2){if(r==6)r=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=r-j,up=((r+1)&2)==0,y=up?size-1-vert:vert;if(!F[y][x]&&i<out.length*8){M[y][x]=((out[i>>3]>>(7-(i&7)))&1)==1;i++}}}
+ const MK=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+ const pen=m=>{let p=0;const rows=[];for(let y=0;y<size;y++)rows.push(m[y]);const cols=[];for(let x=0;x<size;x++)cols.push(m.map(r=>r[x]));
+  for(const L of[rows,cols])for(const l of L){let run=1;for(let k=1;k<=size;k++){if(k<size&&l[k]==l[k-1])run++;else{if(run>=5)p+=run-2;run=1}}
+   const s=l.map(b=>b?1:0).join('');for(const pt of['00001011101','10111010000']){let q=-1;while((q=s.indexOf(pt,q+1))>=0)p+=40}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]==m[y][x+1]&&m[y][x]==m[y+1][x]&&m[y][x]==m[y+1][x+1])p+=3;
+  let d=0;for(const r of m)for(const b of r)if(b)d++;p+=Math.floor(Math.abs(d*20-size*size*10)/(size*size))*10;return p};
+ let best=null,bp=1e9,bm=0;for(let mk=0;mk<8;mk++){const m=M.map(r=>r.slice());for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MK[mk](x,y))m[y][x]=!m[y][x];
+  // draw format for this mask
+  const M0=M.map(r=>r.slice());for(let y=0;y<size;y++)for(let x=0;x<size;x++)M[y][x]=m[y][x];fmt(mk);const mm=M.map(r=>r.slice());for(let y=0;y<size;y++)for(let x=0;x<size;x++)M[y][x]=M0[y][x];
+  const p=pen(mm);if(p<bp){bp=p;best=mm;bm=mk}}
+ return best}
+const crc=s=>{let c=0xFFFF;for(const ch of s){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function vietqr(bin,acc,am,info){let p=tlv('00','01')+tlv('01',am?'12':'11')+tlv('38',tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',acc))+tlv('02','QRIBFTTA'))+tlv('53','704')+(am?tlv('54',String(am)):'')+tlv('58','VN')+(info?tlv('62',tlv('08',info)):'')+'6304';return p+crc(p)}
+return{enc,vietqr}})();
+
+function qrDraw(text,px){const m=QRE.enc(text),n=m.length,q=4,sc=Math.floor((px||1000)/(n+2*q)),W=sc*(n+2*q),cv=document.createElement('canvas');cv.width=cv.height=W;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])x.fillRect((c+q)*sc,(r+q)*sc,sc,sc);return new Promise(ok=>cv.toBlob(ok,'image/png'))}
+async function qrRemote(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];try{return await Promise.race([qrGet('https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(am?'&amount='+am:'')+(info?'&addInfo='+encodeURIComponent(info):'')),new Promise((_,no)=>setTimeout(no,7000))])}catch(e){return null}}
+async function qrAcct(gb,am,info){const r=await qrRemote(gb,am,info);if(r&&typeof r!='string')return r;return qrLocal(gb,am,info)}
+async function qrLocal(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];try{const qb=await qrDraw(QRE.vietqr(a[0],a[1],am||0,info||''),900),im=await loadImg(URL.createObjectURL(qb)),W=1000,H=am?1640:1540,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='-apple-system,Helvetica,Arial';x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';
+ x.font='800 84px '+F;const w1=x.measureText('Viet').width,w2=x.measureText('QR').width,x0=W/2-(w1+w2)/2;x.textAlign='left';x.fillStyle='#E31E24';x.fillText('Viet',x0,120);x.fillStyle='#1A3C8E';x.fillText('QR',x0+w1,120);x.textAlign='center';
+ x.fillStyle='#888';x.font='400 32px '+F;x.fillText('Quét mã để chuyển khoản nhanh 24/7',W/2,175);
+ x.drawImage(im,50,210,900,900);let y=1190;
+ x.fillStyle=gb?'#1E3A8A':'#00693E';x.font='800 60px '+F;x.fillText(gb?'MB Bank':'Vietcombank',W/2,y);y+=30;
+ x.fillStyle='#e5e5ea';x.fillRect(120,y,W-240,3);y+=75;
+ x.fillStyle='#222';x.font='700 46px '+F;x.fillText(a[2],W/2,y);y+=64;
+ x.fillStyle='#555';x.font='500 44px '+F;x.fillText('STK: '+a[1],W/2,y);
+ if(am){y+=100;x.fillStyle='#D4504A';x.font='800 74px '+F;x.fillText(vnd(am),W/2,y)}
+ if(info){y+=68;x.fillStyle='#555';x.font='400 38px '+F;x.fillText('Nội dung: '+info,W/2,y)}
+ return await new Promise(ok=>cv.toBlob(ok,'image/png'))}catch(e){toast('Không tạo được QR');return null}}
 async function qrFixBlob(src){const im=await loadImg(src),cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))}
 async function tlCopy(text,blobP){TL.out=text;let blob=null,pu='';
  try{if(blobP){const r=await blobP.catch(()=>null);if(typeof r=='string')pu=r;else blob=r}}catch(e){}
@@ -1285,7 +1350,7 @@ async function tlCopy(text,blobP){TL.out=text;let blob=null,pu='';
 const tlOut=()=>TL.out?`<div class="tout">${TL.img?`<img src="${TL.img}" alt="">`:''}<div><textarea readonly>${esc(TL.out)}</textarea><div class="bar"><button class="b p" data-a="tlTxt">Copy chữ</button>${TL.img?'<button class="b" data-a="tlImg">Copy hình</button>':''}</div></div></div>`:'<p class="hint" style="margin:0">Bấm một nút bên dưới, nội dung sẽ tự copy và hiện ở đây để bạn xem lại.</p>';
 function vSend(){const{c,bs,b}=tlCtx(),cs=[...D.clients].sort((x,y)=>cname(x)<cname(y)?-1:1),
  T=(k,ico,t,sub,need,act)=>`<button class="tbtn" style="--tc:${({wd_full:'#F5A14E',wd_half:'#F5C04E',pre_sg:'#5FB98A',pre_dl:'#5CC6D6',event:'#F27A8C',qrfree:'#5AA0F5',qrgb:'#D4504A',qrkd:'#5BC27D',pick:'#5BC27D',form:'#7B83E6',contract:'#8e8e93',quote:'#F5A14E',qr:'#5AA0F5',pay:'#5BC27D',confirm:'#F27A8C',zalo:'#5AA0F5'})[k]||'#8e8e93'}" data-a="${act||'tool'}" data-v="${k}"${(need=='show'&&!(c&&b))||(need=='client'&&!c)?' disabled':''}><span class="ti">${ic(ico,18)}</span><b>${t}</b><span>${sub}</span></button>`;
- return`<h2>QR chuyển khoản</h2><div class="card" id="qrtop">${qrsCard()}</div><h2>Bảng giá nhanh · không cần chọn khách</h2><div class="tgrid">${T('wd_full','heart','Combo ngày cưới · cả ngày','Simple đến Premium','','plist')}${T('wd_half','heart','Combo ngày cưới · nửa ngày','Simple đến Premium','','plist')}${T('pre_sg','camera','Pre-wedding Sài Gòn','Ngoại cảnh, phim trường, studio…','','plist')}${T('pre_dl','map-pin','Pre-wedding Đà Lạt','Ngoại cảnh Đà Lạt','','plist')}${T('event','sparkles','Dịch vụ lẻ 1 buổi','Event, thôi nôi, sinh nhật…','','plist')}${T('qrfree','qr-code','QR số tiền tùy ý','Nhập số tiền và nội dung','')}</div>
+ return`<h2>QR chuyển khoản</h2><div class="card" id="qrtop">${(QRS.src?0:setTimeout(qrsUpd,0),qrsCard())}</div><h2>Bảng giá nhanh · không cần chọn khách</h2><div class="tgrid">${T('wd_full','heart','Combo ngày cưới · cả ngày','Simple đến Premium','','plist')}${T('wd_half','heart','Combo ngày cưới · nửa ngày','Simple đến Premium','','plist')}${T('pre_sg','camera','Pre-wedding Sài Gòn','Ngoại cảnh, phim trường, studio…','','plist')}${T('pre_dl','map-pin','Pre-wedding Đà Lạt','Ngoại cảnh Đà Lạt','','plist')}${T('event','sparkles','Dịch vụ lẻ 1 buổi','Event, thôi nôi, sinh nhật…','','plist')}${T('qrfree','qr-code','QR số tiền tùy ý','Nhập số tiền và nội dung','')}</div>
 <h2>Link gửi nhanh · không cần chọn khách</h2><div class="tgrid">${T('contract','file-text','Form thông tin làm HĐ','Bấm để copy link','')}${T('form','link','Mẫu thông tin ngày cưới','Bấm để copy link','')}${T('pick','images','Hướng dẫn chọn hình','Qua website, bấm để copy','')}${T('quote','file-text','Báo giá','Chưa chọn show: mở báo giá tùy chỉnh','')}</div>
 <h2>Công cụ QR khác</h2><div class="tgrid">${T('qrconv','qr-code','Ảnh QR → QR chuẩn','Tải ảnh QR ngân hàng bất kỳ','')}</div>
 <h2>Xem trước nội dung</h2><div class="card" id="tlout">${tlOut()}</div>
@@ -1597,8 +1662,9 @@ const A={
   if(v=='confirm')return tlCopy([hello(c),K.sign+' xác nhận lịch '+(b.category=='prewedding'?'chụp pre-wedding':'ngày cưới')+':','Ngày giờ: '+fT(b.shoot_date),'Địa điểm: '+(b.location||'(sẽ báo sau)'),'Gói: '+pkgLabel(b),'Anh/chị cần hỗ trợ gì thêm cứ nhắn mình nhé!'].join('\n'))},
  qrsSel:d=>{QRS.gb=d.v=='gb';qrsUpd()},
 qrsMk:()=>{const am=parseNum(document.querySelector('#qra')?.value||'')||0;let t=(document.querySelector('#qri')?.value||'');t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9 ]/g,'').trim().toUpperCase().slice(0,25);QRS.am=am;QRS.info=t;QRS.msg=document.querySelector('#qrm')?.value||'';qrsUpd()},
-qrsCp:async()=>{try{QRS.msg=document.querySelector('#qrm')?.value||'';const bl=await qrAcct(QRS.gb,QRS.am,QRS.info);if(!bl)return;if(typeof bl=='string')return toast('Nhấn giữ hình QR để lưu/copy');const tx=QRS.msg.trim();try{await navigator.clipboard.write([new ClipboardItem(tx?{'image/png':bl,'text/plain':new Blob([tx],{type:'text/plain'})}:{'image/png':bl})]);toast(tx?'Đã copy hình + lời nhắn':'Đã copy hình QR')}catch(e){await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);toast('Đã copy hình QR')}}catch(e){toast('Trình duyệt không cho copy hình, hãy dùng nút Lưu hình QR')}},
-qrsSv:async()=>{try{QRS.am=parseNum(document.querySelector('#qra')?.value||'')||0;const bl=await qrAcct(QRS.gb,QRS.am,QRS.info);if(!bl||typeof bl=='string')return toast('Chưa tải được QR, thử lại');const a=QR_ACC[QRS.gb?'gb':'kd'],im=await loadImg(URL.createObjectURL(bl)),W=1080,H=QRS.am?1500:1380,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#222';x.font='700 56px -apple-system,Helvetica,Arial';x.fillText('GIABAO WEDDING',W/2,120);x.fillStyle='#777';x.font='400 36px -apple-system,Helvetica,Arial';x.fillText('Quét mã để chuyển khoản · '+a[3],W/2,180);const q=900,qx=(W-q)/2;x.drawImage(im,qx,230,q,q*im.naturalHeight/im.naturalWidth);let y=230+q*im.naturalHeight/im.naturalWidth+70;x.fillStyle='#222';x.font='600 42px -apple-system,Helvetica,Arial';x.fillText(a[2],W/2,y);y+=60;x.fillStyle='#777';x.font='400 38px -apple-system,Helvetica,Arial';x.fillText('STK '+a[1],W/2,y);if(QRS.am){y+=100;x.fillStyle='#D4504A';x.font='700 76px -apple-system,Helvetica,Arial';x.fillText(vnd(QRS.am),W/2,y)}if(QRS.info){y+=70;x.fillStyle='#555';x.font='400 38px -apple-system,Helvetica,Arial';x.fillText('Nội dung: '+QRS.info,W/2,y)}const out=await new Promise(r=>cv.toBlob(r,'image/png')),fn='QR-GIABAO'+(QRS.am?'-'+QRS.am:'')+'.png',f=new File([out],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name=='AbortError')return}}const u=URL.createObjectURL(out),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();toast('Đã lưu hình QR')}catch(e){toast('Không lưu được hình QR')}},tlTxt:()=>navigator.clipboard.writeText(TL.out).then(()=>toast('Đã copy chữ'),()=>prompt('Copy:',TL.out)),
+qrsMsg:()=>{const t=(document.querySelector('#qrm')?.value||'').trim();QRS.msg=t;if(!t)return toast('Chưa có lời nhắn');navigator.clipboard.writeText(t).then(()=>toast('Đã copy lời nhắn'),()=>prompt('Copy:',t))},
+qrsCp:async()=>{try{QRS.msg=document.querySelector('#qrm')?.value||'';await navigator.clipboard.write([new ClipboardItem({'image/png':qrAcct(QRS.gb,QRS.am,QRS.info)})]);toast('Đã copy hình QR')}catch(e){toast('Trình duyệt không cho copy, hãy dùng nút Lưu hình QR')}},
+qrsSv:async()=>{try{QRS.am=parseNum(document.querySelector('#qra')?.value||'')||0;const out=await qrAcct(QRS.gb,QRS.am,QRS.info);if(!out)return;const fn='QR-GIABAO'+(QRS.am?'-'+QRS.am:'')+'.png',f=new File([out],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name=='AbortError')return}}const u=URL.createObjectURL(out),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();toast('Đã lưu hình QR')}catch(e){toast('Không lưu được hình QR')}},
  tlImg:async()=>{try{const bl=await (await fetch(TL.img)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);toast('Đã copy hình')}catch(e){toast('Trình duyệt không cho copy hình, hãy nhấn giữ hình để lưu')}},
  tmode:d=>{tlMode=d.v;render(true)},
  qd:d=>{QD[d.k]=d.v;if(d.k=='region')QD.preKey=d.v=='dl'?'dalat_outdoor':'outdoor';if(d.k=='category'||d.k=='session'||d.k=='ptype'||d.k=='region')QD.items=[];render(true)},
