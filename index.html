@@ -425,7 +425,13 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v84',APP_DATE='10/12/2026 19:10',CHANGES=[
+const APP_VER='v90',APP_DATE='10/12/2026 21:00',CHANGES=[
+['v90','QR cá nhân / Hộ KD dùng đúng mẫu VietQR gốc như QR của thợ (xem trước = copy); chỉ khi không tải được mới dùng mẫu tự vẽ','10/12/2026 21:00'],
+['v89','Mẫu QR VietQR gọn đẹp: font Inter như app, đủ logo VietQR, napas 247, MB / Vietcombank','10/12/2026 20:45'],
+['v88','QR cá nhân / Hộ KD trở lại đúng mẫu VietQR như QR thanh toán thợ (logo VIETQR, napas 247, ngân hàng, tên, STK, số tiền)','10/12/2026 20:30'],
+['v87','Mẫu QR cá nhân / Hộ KD đẹp hơn: tiêu đề GIABAO WEDDING, khung QR bo góc đổ bóng, huy hiệu ngân hàng, ô số tiền nổi bật; nền trắng','10/12/2026 20:05'],
+['v86','QR theo mẫu VietQR (logo VietQR, QR có ô V giữa, napas 247 + ngân hàng, tên, STK, số tiền); xem trước = copy = lưu','10/12/2026 19:35'],
+['v85','QR: hình xem trước, Copy hình và Lưu hình luôn là cùng một hình (tự vẽ trong app)','10/12/2026 19:20'],
 ['v84','QR cá nhân/Hộ KD dùng đúng mẫu VietQR như QR chuyển khoản của thợ; nếu không tải được thì tự vẽ mẫu dự phòng','10/12/2026 19:10'],
 ['v83','QR: nền trắng như VietQR gốc, đủ thông tin (VietQR, ngân hàng, tên, STK, số tiền, nội dung) cho cả hiển thị, copy và lưu hình','10/12/2026 19:00'],
 ['v82','QR: viền nền gradient đỏ giống màn đăng nhập (QR vẫn nền trắng để quét tốt), cả trên màn hình và ảnh lưu','10/12/2026 18:45'],
@@ -1160,7 +1166,7 @@ let TL={cid:'',bid:'',out:'',img:''};
 let QRS={gb:true,am:0,info:'GIABAO',msg:''};
 const qrsUrl0=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return'https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(QRS.am?'&amount='+QRS.am:'')+(QRS.info?'&addInfo='+encodeURIComponent(QRS.info):'')};
 const qrsCard=()=>{const a=QR_ACC[QRS.gb?'gb':'kd'];return`<div class="seg"><button class="${QRS.gb?'on':''}" data-a="qrsSel" data-v="gb">QR cá nhân · MB</button><button class="${QRS.gb?'':'on'}" data-a="qrsSel" data-v="kd">QR Hộ KD · VCB</button></div><div class="tout qrs"><img id="qrsimg" src="${QRS.src||''}" alt="QR"><div><input id="qra" inputmode="numeric" placeholder="Số tiền (để trống = không kèm)" value="${QRS.am?QRS.am.toLocaleString('vi-VN'):''}"><input id="qri" placeholder="Nội dung ngắn" value="${esc(QRS.info)}" style="margin-top:6px"><textarea id="qrm" rows="2" placeholder="Lời nhắn gửi kèm (không bắt buộc)" style="margin-top:6px">${esc(QRS.msg)}</textarea><div class="bar"><button class="b p" data-a="qrsMk">Tạo QR</button><button class="b p" data-a="qrsCp">Copy hình</button><button class="b" data-a="qrsMsg">Copy lời nhắn</button><button class="b" data-a="qrsSv">Lưu hình QR</button></div><p class="hint" style="margin:6px 0 0">${esc(a[2])}${QRS.am?' · '+vnd(QRS.am):''}</p></div></div>`};
-const qrsUpd=async()=>{const r=await qrRemote(QRS.gb,QRS.am,QRS.info);let bl=r&&typeof r!='string'?r:await qrLocal(QRS.gb,QRS.am,QRS.info);if(!bl)return;QRS.blob=bl;if(QRS.src&&QRS.src.startsWith('blob:'))try{URL.revokeObjectURL(QRS.src)}catch(e){}QRS.src=typeof r=='string'?r:URL.createObjectURL(bl);const e=document.querySelector('#qrtop');if(e){const dv=['#qra','#qri','#qrm'].map(k=>e.querySelector(k)?.value);e.innerHTML=qrsCard();['#qra','#qri','#qrm'].forEach((k,i)=>{const n=e.querySelector(k);if(n&&dv[i]!=null)n.value=dv[i]})}};
+const qrsUpd=async()=>{const r=null;let bl=await qrAcct(QRS.gb,QRS.am,QRS.info);if(!bl)return;QRS.blob=bl;if(QRS.src&&QRS.src.startsWith('blob:'))try{URL.revokeObjectURL(QRS.src)}catch(e){}QRS.src=typeof r=='string'?r:URL.createObjectURL(bl);const e=document.querySelector('#qrtop');if(e){const dv=['#qra','#qri','#qrm'].map(k=>e.querySelector(k)?.value);e.innerHTML=qrsCard();['#qra','#qri','#qrm'].forEach((k,i)=>{const n=e.querySelector(k);if(n&&dv[i]!=null)n.value=dv[i]})}};
 const PLK='gb_pricelists';
 let PL=(()=>{try{const a=JSON.parse(ls.g(PLK)||'null');if(Array.isArray(a))return a}catch(e){}return['Combo ngày cưới','Pre-wedding Sài Gòn','Pre-wedding Đà Lạt','Dịch vụ lẻ 1 buổi'].map((n,i)=>({id:'pl'+(i+1),name:n,u1:'',u2:''}))})(),PLsel=(ls.g('gb_plsel')||''),QS={st:'',msg:'',url:'',blob:null,name:''};
 let PLdb=false;
@@ -1326,18 +1332,35 @@ function vietqr(bin,acc,am,info){let p=tlv('00','01')+tlv('01',am?'12':'11')+tlv
 return{enc,vietqr}})();
 
 function qrDraw(text,px){const m=QRE.enc(text),n=m.length,q=4,sc=Math.floor((px||1000)/(n+2*q)),W=sc*(n+2*q),cv=document.createElement('canvas');cv.width=cv.height=W;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])x.fillRect((c+q)*sc,(r+q)*sc,sc,sc);return new Promise(ok=>cv.toBlob(ok,'image/png'))}
-async function qrRemote(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];try{return await Promise.race([qrGet('https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(am?'&amount='+am:'')+(info?'&addInfo='+encodeURIComponent(info):'')),new Promise((_,no)=>setTimeout(no,7000))])}catch(e){return null}}
-async function qrAcct(gb,am,info){const r=await qrRemote(gb,am,info);if(r&&typeof r!='string')return r;return qrLocal(gb,am,info)}
-async function qrLocal(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];try{const qb=await qrDraw(QRE.vietqr(a[0],a[1],am||0,info||''),900),im=await loadImg(URL.createObjectURL(qb)),W=1000,H=am?1640:1540,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='-apple-system,Helvetica,Arial';x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';
- x.font='800 84px '+F;const w1=x.measureText('Viet').width,w2=x.measureText('QR').width,x0=W/2-(w1+w2)/2;x.textAlign='left';x.fillStyle='#E31E24';x.fillText('Viet',x0,120);x.fillStyle='#1A3C8E';x.fillText('QR',x0+w1,120);x.textAlign='center';
- x.fillStyle='#888';x.font='400 32px '+F;x.fillText('Quét mã để chuyển khoản nhanh 24/7',W/2,175);
- x.drawImage(im,50,210,900,900);let y=1190;
- x.fillStyle=gb?'#1E3A8A':'#00693E';x.font='800 60px '+F;x.fillText(gb?'MB Bank':'Vietcombank',W/2,y);y+=30;
- x.fillStyle='#e5e5ea';x.fillRect(120,y,W-240,3);y+=75;
- x.fillStyle='#222';x.font='700 46px '+F;x.fillText(a[2],W/2,y);y+=64;
- x.fillStyle='#555';x.font='500 44px '+F;x.fillText('STK: '+a[1],W/2,y);
- if(am){y+=100;x.fillStyle='#D4504A';x.font='800 74px '+F;x.fillText(vnd(am),W/2,y)}
- if(info){y+=68;x.fillStyle='#555';x.font='400 38px '+F;x.fillText('Nội dung: '+info,W/2,y)}
+async function qrBlob(url){try{const r=await fetch(url);if(r.ok){const b=await r.blob();if(b.size>500&&/image/.test(b.type||'image'))return b}}catch(e){}
+ try{const im=await new Promise((ok,no)=>{const x=new Image();x.crossOrigin='anonymous';x.onload=()=>ok(x);x.onerror=no;x.src=url});const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(0),'image/png'))}catch(e){}
+ return null}
+async function qrRemote(gb,am,info){const a=QR_ACC[gb?'gb':'kd'],u='https://img.vietqr.io/image/'+a[0]+'-'+a[1]+'-compact2.png?accountName='+encodeURIComponent(a[2])+(am?'&amount='+am:'')+(info?'&addInfo='+encodeURIComponent(info):'');
+ const tm=p=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(null),5000))]);
+ let b=await tm(qrBlob(u));if(b)return b;
+ b=await tm(qrBlob('https://wsrv.nl/?output=png&url='+encodeURIComponent(u)));return b}
+async function qrAcct(gb,am,info){const r=await qrRemote(gb,am,info);return r||qrLocal(gb,am,info)}
+async function qrLocal(gb,am,info){const a=QR_ACC[gb?'gb':'kd'];try{try{await Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('500 40px Inter'),document.fonts.load('400 40px Inter')])}catch(e){}
+ const m=QRE.enc(QRE.vietqr(a[0],a[1],am||0,info||'')),n=m.length,q=2,W=800,S=540,sc=Math.floor(S/(n+2*q)),QW=sc*(n+2*q),F='Inter,-apple-system,"Helvetica Neue",Arial,sans-serif',lines=[[a[2],'700 36px'],[a[1],'500 34px']];
+ if(am)lines.push(['Số tiền: '+Math.round(am).toLocaleString('vi-VN').replace(/,/g,'.')+' VND','500 34px']);if(info)lines.push(['Nội dung: '+info,'400 30px']);
+ const H=178+QW+192+54*(lines.length-1)+64,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),cx=W/2;
+ const rr=(a1,b1,w,h,r)=>{x.beginPath();x.roundRect(a1,b1,w,h,r)};
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#ececf0';x.lineWidth=3;rr(6,6,W-12,H-12,34);x.stroke();
+ x.textBaseline='alphabetic';x.textAlign='left';
+ x.font='700 112px '+F;const wV=x.measureText('V').width,wR=x.measureText('IETQR').width,x0=(W-wV-wR)/2;
+ x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#E31E24';x.fillStyle='#E31E24';x.strokeText('V',x0,135);x.fillText('V',x0,135);x.strokeStyle='#1B2A6B';x.fillStyle='#1B2A6B';x.strokeText('IETQR',x0+wV,135);x.fillText('IETQR',x0+wV,135);
+ const qx=(W-QW)/2,qy=178;x.fillStyle='#fff';x.fillRect(qx-8,qy-8,QW+16,QW+16);x.strokeStyle='#1B2A6B';x.lineWidth=4;x.strokeRect(qx-8,qy-8,QW+16,QW+16);
+ x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])x.fillRect(qx+(c+q)*sc,qy+(r+q)*sc,sc,sc);
+ const lg=Math.round(QW*.15),lx=cx-lg/2,ly=qy+QW/2-lg/2;x.fillStyle='#fff';x.fillRect(lx-9,ly-9,lg+18,lg+18);x.fillStyle='#E31E24';rr(lx,ly,lg,lg,10);x.fill();x.fillStyle='#fff';x.font='700 '+Math.round(lg*.7)+'px '+F;x.textAlign='center';x.fillText('V',cx,ly+lg*.76);
+ // logos row
+ let y=qy+QW+96;x.textAlign='left';x.font='700 46px '+F;const wn=x.measureText('napas').width;x.font='italic 700 46px '+F;const w2=x.measureText(' 247').width;
+ const bankW=gb?150:270,gap=70,tot=wn+w2+gap+bankW,bx=(W-tot)/2;
+ x.fillStyle='#1B3A8C';x.font='700 46px '+F;x.fillText('napas',bx,y);x.fillStyle='#E31E24';x.font='italic 700 46px '+F;x.fillText(' 247',bx+wn,y);
+ x.fillStyle='#1B2A6B';x.fillRect(bx+wn+w2+gap/2-1.5,y-56,3,78);
+ const kx=bx+wn+w2+gap;
+ if(gb){x.font='italic 700 62px '+F;x.fillStyle='#1F2DB0';x.fillText('MB',kx,y+4);x.fillStyle='#E3262E';x.beginPath();x.moveTo(kx+4,y+16);x.lineTo(kx+112,y+16);x.lineTo(kx+104,y+24);x.lineTo(kx-4,y+24);x.fill()}
+ else{x.fillStyle='#007F3F';rr(kx,y-44,56,56,14);x.fill();x.strokeStyle='#fff';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(kx+13,y-30);x.lineTo(kx+28,y-2);x.lineTo(kx+43,y-30);x.stroke();x.fillStyle='#007F3F';x.font='700 32px '+F;x.fillText('Vietcombank',kx+68,y+2);}
+ y+=96;x.textAlign='center';lines.forEach((t,k)=>{x.fillStyle=k==0?'#222':(k>=2&&t[0].startsWith('Nội')?'#888':'#444');x.font=t[1]+' '+F;x.fillText(t[0],cx,y);y+=54});
  return await new Promise(ok=>cv.toBlob(ok,'image/png'))}catch(e){toast('Không tạo được QR');return null}}
 async function qrFixBlob(src){const im=await loadImg(src),cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))}
 async function tlCopy(text,blobP){TL.out=text;let blob=null,pu='';
