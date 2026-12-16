@@ -443,7 +443,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden><input type="file" id="fileBf" accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v123',APP_DATE='16/12/2026 17:14',CHANGES=[
+const APP_VER='v124',APP_DATE='16/12/2026 17:15',CHANGES=[
+['v124','Trạng thái HĐ mặc định khi tạo show là Đã ký & cọc','16/12/2026 17:15'],
 ['v123','Ẩn Giao ảnh/hậu kỳ trong chi tiết show; Địa điểm có gợi ý tự động; mã HĐ show hiện trên cùng form; thay link Drive bằng nút tải file hợp đồng (PDF/Word)','16/12/2026 17:14'],
 ['v122','Tạm ẩn tab Tiến độ ảnh; ô Địa điểm có nút Tìm Maps; bỏ ô nhập mã HĐ (tự tạo)','16/12/2026 17:10'],
 ['v121','Thẻ show trong chi tiết bấm để sửa nhanh; nút Hợp đồng và Thêm đợt cùng màu nút thường; ghi chú/lưu ý ở tab Thợ nền đỏ','16/12/2026 17:05'],
@@ -693,7 +694,7 @@ async function bfUpFile(file){if(!BF||!file)return;if(file.size>20*1048576)retur
 let locT=0,locQ='';
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-bf=location]'))return;clearTimeout(locT);const v=t.value.trim();if(v.length<3){const g=$('#locsug');if(g)g.innerHTML='';return}locT=setTimeout(async()=>{locQ=v;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=vn&accept-language=vi&q='+encodeURIComponent(v));const j=await r.json();if(locQ!==v)return;window.LOCS=j.map(x=>x.display_name.replace(/, Việt Nam$/,''));const g=$('#locsug');if(g)g.innerHTML=window.LOCS.map((x,i)=>`<button type="button" class="lsg" data-a="locPick" data-i="${i}">${esc(x)}</button>`).join('')}catch(err){}},550)});
 function bfOpen(b,cid,date){const n=!b;
- BF=n?{id:null,client_id:cid||(D.clients[0]&&D.clients[0].id),category:'wedding',session:'full',package_type:'combo',package_tier:'simple',shoot_mode:'shoot',items:[],total:0,auto:true,shoot_dt:loc(new Date().toISOString()),location:'',status:'draft',contract_link:'',notes:'',crew_note:'',title:'',titleTouched:false,contract_code:'',cmode:cid?'old':'new',gn:'',gp:'',bn:'',bp:'',ge:'',ga:'',gi:'',be:'',ba:'',bi:'',src:''}
+ BF=n?{id:null,client_id:cid||(D.clients[0]&&D.clients[0].id),category:'wedding',session:'full',package_type:'combo',package_tier:'simple',shoot_mode:'shoot',items:[],total:0,auto:true,shoot_dt:loc(new Date().toISOString()),location:'',status:'signed',contract_link:'',notes:'',crew_note:'',title:'',titleTouched:false,contract_code:'',cmode:cid?'old':'new',gn:'',gp:'',bn:'',bp:'',ge:'',ga:'',gi:'',be:'',ba:'',bi:'',src:''}
  :{id:b.id,client_id:b.client_id,category:b.category||'wedding',session:b.session||'full',package_type:b.package_type||(b.category=='prewedding'?'':'retail'),package_tier:b.package_tier||'',shoot_mode:b.shoot_mode||'shoot',items:JSON.parse(JSON.stringify(Array.isArray(b.items)?b.items:[])),total:+b.total_amount||0,auto:false,shoot_dt:b.shoot_date?loc(b.shoot_date):'',location:b.location||'',status:b.status||'draft',contract_link:b.contract_link||'',notes:b.notes||'',crew_note:b.crew_note||'',title:b.title||'',titleTouched:!!b.title,contract_code:b.contract_code||'',cmode:'old'};
  if(n&&date)BF.shoot_dt=date+'T09:00';
  if(window.BFINL){BF.inl=1;window.BFINL=0}
