@@ -444,7 +444,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden><input type="file" id="fileBf" accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v129',APP_DATE='16/12/2026 17:27',CHANGES=[
+const APP_VER='v130',APP_DATE='16/12/2026 17:36',CHANGES=[
+['v130','Giờ chụp mặc định khi tạo show là 12:00','16/12/2026 17:36'],
 ['v129','Sau khi đăng nhập dùng cùng màn loading đỏ và hiệu ứng mờ dần như lúc mở app','16/12/2026 17:27'],
 ['v128','Chuyển loading vào app đơn giản: mờ dần mượt (bỏ hiệu ứng vòng/blur gây giật)','16/12/2026 17:25'],
 ['v127','Hiệu ứng chuyển từ loading vào app: vòng sáng thu về logo, logo phóng mờ, giao diện trượt lên rõ dần','16/12/2026 17:23'],
@@ -707,7 +708,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.matches||!t.mat
 function bfOpen(b,cid,date){const n=!b;
  BF=n?{id:null,client_id:cid||(D.clients[0]&&D.clients[0].id),category:'wedding',session:'full',package_type:'combo',package_tier:'simple',shoot_mode:'shoot',items:[],total:0,auto:true,shoot_dt:loc(new Date().toISOString()),location:'',status:'signed',contract_link:'',notes:'',crew_note:'',title:'',titleTouched:false,contract_code:'',cmode:cid?'old':'new',gn:'',gp:'',bn:'',bp:'',ge:'',ga:'',gi:'',be:'',ba:'',bi:'',src:''}
  :{id:b.id,client_id:b.client_id,category:b.category||'wedding',session:b.session||'full',package_type:b.package_type||(b.category=='prewedding'?'':'retail'),package_tier:b.package_tier||'',shoot_mode:b.shoot_mode||'shoot',items:JSON.parse(JSON.stringify(Array.isArray(b.items)?b.items:[])),total:+b.total_amount||0,auto:false,shoot_dt:b.shoot_date?loc(b.shoot_date):'',location:b.location||'',status:b.status||'draft',contract_link:b.contract_link||'',notes:b.notes||'',crew_note:b.crew_note||'',title:b.title||'',titleTouched:!!b.title,contract_code:b.contract_code||'',cmode:'old'};
- if(n&&date)BF.shoot_dt=date+'T09:00';
+ if(n)BF.shoot_dt=(date||today())+'T12:00';
  if(window.BFINL){BF.inl=1;window.BFINL=0}
  if(n)bfAuto();else BF.auto=bfSuggest()>0&&Math.round(bfSuggest())===Math.round(BF.total);
  bfRender()}
