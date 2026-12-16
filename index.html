@@ -437,14 +437,15 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v109',APP_DATE='16/12/2026 13:40',CHANGES=[
-['v109','Dịch vụ lẻ ngày cưới: thêm Chụp film (nhập phí chụp + phí phim, hoặc nhập tổng); tự vào vị trí Chụp film trong ekip','16/12/2026 13:40'],
-['v108','Thợ: thêm vai trò Chụp film (chọn khi tạo thợ và khi phân công)','16/12/2026 13:25'],
-['v107','Tạo/sửa show: chọn nhiều dịch vụ lẻ bằng nút bấm hiện sẵn (không còn ô chọn xổ xuống), tăng số lượng bằng cách bấm lại; phụ phí phát sinh tách nhóm riêng, tính sau ưu đãi','16/12/2026 13:15'],
-['v106','Tab ngang dưới lịch: Tất cả show / Lịch riêng / Nhắc việc, mỗi loại một màu (xanh ngọc / tím)','16/12/2026 12:50'],
-['v105','Lịch riêng / hẹn khách / nhắc việc trong Lịch show: thêm, sửa, xóa, đánh dấu xong; không tính doanh thu (cần schema_v15.sql)','16/12/2026 12:30'],
-['v104','Sửa lịch bị rung khi chuyển tháng: lịch luôn 6 hàng, không đếm số lại từ 0, cố định thanh cuộn','11/12/2026 23:59'],
-['v103','Giao diện sáng mặc định; Doanh thu mở tab thuế trước; Hợp đồng gom vào Khách hàng; tiêu đề tháng cố định (Tháng này/sau nằm dòng nhỏ); bấm ngoài cửa sổ để đóng; thêm 3D nhẹ','11/12/2026 23:55'],
+const APP_VER='v110',APP_DATE='16/12/2026 13:10',CHANGES=[
+['v110','Sửa ngày giờ phiên bản theo giờ Việt Nam (UTC+7) thật; các phiên bản gần đây ghi lại đúng giờ','16/12/2026 13:10'],
+['v109','Dịch vụ lẻ ngày cưới: thêm Chụp film (nhập phí chụp + phí phim, hoặc nhập tổng); tự vào vị trí Chụp film trong ekip','16/12/2026 13:08'],
+['v108','Thợ: thêm vai trò Chụp film (chọn khi tạo thợ và khi phân công)','16/12/2026 13:06'],
+['v107','Tạo/sửa show: chọn nhiều dịch vụ lẻ bằng nút bấm hiện sẵn (không còn ô chọn xổ xuống), tăng số lượng bằng cách bấm lại; phụ phí phát sinh tách nhóm riêng, tính sau ưu đãi','16/12/2026 13:03'],
+['v106','Tab ngang dưới lịch: Tất cả show / Lịch riêng / Nhắc việc, mỗi loại một màu (xanh ngọc / tím)','16/12/2026 12:21'],
+['v105','Lịch riêng / hẹn khách / nhắc việc trong Lịch show: thêm, sửa, xóa, đánh dấu xong; không tính doanh thu (cần schema_v15.sql)','16/12/2026 12:18'],
+['v104','Sửa lịch bị rung khi chuyển tháng: lịch luôn 6 hàng, không đếm số lại từ 0, cố định thanh cuộn','11/12/2026 23:42'],
+['v103','Giao diện sáng mặc định; Doanh thu mở tab thuế trước; Hợp đồng gom vào Khách hàng; tiêu đề tháng cố định (Tháng này/sau nằm dòng nhỏ); bấm ngoài cửa sổ để đóng; thêm 3D nhẹ','11/12/2026 23:38'],
 ['v102','Nguồn khách: thêm Planner, bỏ Khách cũ khỏi danh sách chọn','10/12/2026 23:59'],
 ['v101','Báo giá tùy chỉnh: nâng cấp 4K chỉ tính theo số máy quay (không tính máy chụp); hạng mục tính theo máy hiện số máy mặc định và sửa nhanh; thêm hạng mục tùy chỉnh (số tiền + ghi chú) tính sau ưu đãi','11/12/2026 01:10'],
 ['v100','Ẩn dòng "Chưa có địa điểm" ở các thẻ show của khách và thợ; có địa điểm mới hiện','11/12/2026 00:45'],
