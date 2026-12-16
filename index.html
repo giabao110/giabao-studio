@@ -440,7 +440,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v117',APP_DATE='16/12/2026 16:39',CHANGES=[
+const APP_VER='v118',APP_DATE='16/12/2026 16:50',CHANGES=[
+['v118','Chi tiết show: ghi chú nằm dưới thông tin cô dâu chú rể; bấm vào show tự mở form sửa show','16/12/2026 16:50'],
 ['v117','Danh sách show: nhãn đỏ Ghi chú, dòng Planner dưới tên khách; Lịch show hiển thị tất cả show (sắp tới / đã diễn ra, chia theo tháng) có nút chuyển Theo tháng','16/12/2026 16:39'],
 ['v116','Chi tiết show: khung ghi chú đỏ ở trên cùng (timeline trong ngày, lưu ý cho ekip) kèm nhãn đỏ Có ghi chú, có nút sửa nhanh','16/12/2026 16:33'],
 ['v115','Show: sửa được tên, SĐT và thông tin khách ngay trong form; thêm thông tin chi tiết riêng cho chú rể và cô dâu (email, địa chỉ, CCCD/Passport) — cần schema_v16.sql','16/12/2026 14:18'],
@@ -1211,7 +1212,8 @@ const plTag=b=>{const p=plannerOf(b);return p?`<span class="plr">${ic('users',13
 function noteBox(b){if(!(b.notes||b.crew_note))return'';return`<div class="card rednote"><b>${ic('alert-triangle',15)} Ghi chú quan trọng của show</b>${b.notes?`<div class="rn"><div class="rl">Timeline / ghi chú trong ngày <button type="button" class="b sm" data-a="editB" data-id="${b.id}">Sửa</button></div><div style="white-space:pre-wrap">${esc(b.notes)}</div></div>`:''}${b.crew_note?`<div class="rn"><div class="rl">Lưu ý cho ekip <button type="button" class="b sm" data-a="editCN" data-id="${b.id}">Sửa</button></div><div style="white-space:pre-wrap">${esc(b.crew_note)}</div></div>`:''}</div>`}
 function vDetail(b){const t=+b.total_amount,pd=paid(b.id),pc=t?Math.min(100,pd/t*100):0,ps=payOrd(pays(b.id)),ds=D.deliverables.filter(d=>d.booking_id==b.id),as=asg(b.id),c=cl(b.client_id);
  return`<div class="bar"><button class="b" data-a="back">${ic('arrow-left',15)} Quay lại</button><button class="b" data-a="editB" data-id="${b.id}">Sửa show</button><button class="b p" data-a="ctFm" data-id="${b.id}">${ic('file-text',15)} Hợp đồng</button></div>
- ${noteBox(b)}<div class="card dc${hot(b)?' hot':''}" style="--tc:var(--t-${tk(b)})"><b style="font-size:17px">${esc(cname(c))}</b><div class="bds">${catBadge(b)} ${tbadge(b)} ${bd(['gray',CST[b.status]||''])}${hot(b)?' <span class="bd hotb">'+'Show lớn</span>':''}${(b.notes||b.crew_note)?' <span class="bd redb">'+ic('alert-triangle',12)+' Có ghi chú</span>':''}</div><div class="mut">${esc(showCode(b))}</div>${plTag(b)?`<div style="margin:4px 0">${plTag(b)}</div>`:''}<div class="mut">${fT(b.shoot_date)}${b.location?' · '+locA(b.location):''}</div>${b.contract_link?`<a href="${esc(b.contract_link)}" target="_blank" rel="noopener">Mở link hợp đồng</a>`:''}<div class="pg"><i style="width:${pc}%"></i></div><span class="mut">Đã thu ${vnd(pd)} / ${vnd(t)} · còn ${vnd(t-pd)}</span></div>
+<div class="card dc${hot(b)?' hot':''}" style="--tc:var(--t-${tk(b)})"><b style="font-size:17px">${esc(cname(c))}</b><div class="bds">${catBadge(b)} ${tbadge(b)} ${bd(['gray',CST[b.status]||''])}${hot(b)?' <span class="bd hotb">'+'Show lớn</span>':''}${(b.notes||b.crew_note)?' <span class="bd redb">'+ic('alert-triangle',12)+' Có ghi chú</span>':''}</div><div class="mut">${esc(showCode(b))}</div>${plTag(b)?`<div style="margin:4px 0">${plTag(b)}</div>`:''}<div class="mut">${fT(b.shoot_date)}${b.location?' · '+locA(b.location):''}</div>${b.contract_link?`<a href="${esc(b.contract_link)}" target="_blank" rel="noopener">Mở link hợp đồng</a>`:''}<div class="pg"><i style="width:${pc}%"></i></div><span class="mut">Đã thu ${vnd(pd)} / ${vnd(t)} · còn ${vnd(t-pd)}</span></div>
+ ${noteBox(b)}
  <h2>Gói dịch vụ</h2>${pkgBlock(b)}
  <h2>Thanh toán</h2><div class="bar"><button class="b p" data-a="newP" data-id="${b.id}">+ Thêm đợt</button><button class="b" data-a="payDef" data-n="3" data-id="${b.id}">Mặc định 3 đợt</button><button class="b" data-a="payDef" data-n="4" data-id="${b.id}">Mặc định 4 đợt</button><button class="b p" data-a="pp" data-id="${b.id}">Chia đợt theo %</button></div>
  ${ps.map((x,i)=>`<div class="card row"><div data-a="editP" data-id="${x.id}"><b>${i+1}. ${esc(x.title)} · ${vnd(x.amount)}</b><div class="mut">${x.due_date?'hạn '+fD(x.due_date):x.is_paid?'':'chưa có hạn'}${x.is_paid&&x.paid_date?'thu '+fD(x.paid_date):''} · ${PM[x.method]||''}</div></div>${x.is_paid?bd(['ok','Đã thu '+fD(x.paid_date)]):`<button class="b p" data-a="pay" data-id="${x.id}">Đã thu</button>`}</div>`).join('')||empty('Chưa có đợt thanh toán.')}
@@ -1723,7 +1725,7 @@ async function openFile(id){const f=D.client_files.find(x=>x.id==id);if(!f)retur
 
 /* ---------- Hành động ---------- */
 const A={
- nav:d=>{view=d.v;if(d.v=='revenue')RV='tax';sel=selC=selM=selS=null;q='';render()},open:d=>{if(AS)return asOpen(d.id);prev={selC,selM,selS};sel=d.id;render()},openC:d=>{selC=d.id;render()},openM:d=>{selM=d.id;render()},openS:d=>{selS=d.id;render()},
+ nav:d=>{view=d.v;if(d.v=='revenue')RV='tax';sel=selC=selM=selS=null;q='';render()},open:d=>{if(AS)return asOpen(d.id);prev={selC,selM,selS};sel=d.id;render();const b=bk(d.id);if(b&&!AS)setTimeout(()=>bfOpen(b),0)},openC:d=>{selC=d.id;render()},openM:d=>{selM=d.id;render()},openS:d=>{selS=d.id;render()},
  toCrew:d=>{view='crew';sel=selC=selM=null;selS=d.id;render()},cv:d=>{crewView=d.v;render()},
  back:()=>{if(sel){sel=null;({selC,selM,selS}=prev||{})}else if(selS)selS=null;else if(selM)selM=null;else selC=null;render()},
  close:()=>{$('#modal').innerHTML='';BF=null},mo:d=>{mo=shift(mo,+d.n);render(true)},moSet:d=>{mo=d.m;render(true)},moNow:()=>{mo=today().slice(0,7);render(true)},
