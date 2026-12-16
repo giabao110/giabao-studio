@@ -437,7 +437,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v107',APP_DATE='16/12/2026 13:15',CHANGES=[
+const APP_VER='v108',APP_DATE='16/12/2026 13:25',CHANGES=[
+['v108','Thợ: thêm vai trò Chụp film (chọn khi tạo thợ và khi phân công)','16/12/2026 13:25'],
 ['v107','Tạo/sửa show: chọn nhiều dịch vụ lẻ bằng nút bấm hiện sẵn (không còn ô chọn xổ xuống), tăng số lượng bằng cách bấm lại; phụ phí phát sinh tách nhóm riêng, tính sau ưu đãi','16/12/2026 13:15'],
 ['v106','Tab ngang dưới lịch: Tất cả show / Lịch riêng / Nhắc việc, mỗi loại một màu (xanh ngọc / tím)','16/12/2026 12:50'],
 ['v105','Lịch riêng / hẹn khách / nhắc việc trong Lịch show: thêm, sửa, xóa, đánh dấu xong; không tính doanh thu (cần schema_v15.sql)','16/12/2026 12:30'],
@@ -539,7 +540,7 @@ const CAT={prewedding:'Pre-wedding',wedding:'Ngày cưới',event:'Dịch vụ k
 const CST={draft:'Nháp / tư vấn',signed:'Đã ký & cọc',completed:'Hoàn thành',cancelled:'Đã hủy'},
 DST={pendingShoot:'Chờ chụp',selecting:'Đang chọn ảnh',editing:'Đang hậu kỳ',reviewing:'Chờ khách duyệt',revising:'Đang sửa theo feedback',delivered:'Đã bàn giao'},
 PM={bank:'Chuyển khoản',cash:'Tiền mặt',other:'Khác'},
-ROLE_SEL={photo_tt:'Chụp truyền thống',photo_ps:'Chụp phóng sự',pre_main:'Chụp Pre-wedding chính',video_tt:'Quay truyền thống',video_ps:'Quay phóng sự',flycam:'Quay flycam',makeup:'Makeup',assistant:'Phụ show'},
+ROLE_SEL={photo_tt:'Chụp truyền thống',photo_ps:'Chụp phóng sự',photo_film:'Chụp film',pre_main:'Chụp Pre-wedding chính',video_tt:'Quay truyền thống',video_ps:'Quay phóng sự',flycam:'Quay flycam',makeup:'Makeup',assistant:'Phụ show'},
 ROLE={...ROLE_SEL,photographer:'Chụp',secondShooter:'Chụp phụ',videographer:'Quay',retoucher:'Hậu kỳ'},
 TABS={calendar:'Lịch show',clients:'Khách hàng',crew:'Thợ',tools:'Công cụ',progress:'Tiến độ ảnh',revenue:'Doanh thu'},ICON={calendar:'calendar',clients:'users',contracts:'file-text',crew:'clapperboard',progress:'images',revenue:'wallet',tools:'wrench'};
 const WD_COMBO={full:{simple:10e6,basic:16e6,standard:21.5e6,premium:32e6},half:{simple:8e6,basic:12.5e6,standard:16e6,premium:25e6}};
@@ -1021,7 +1022,7 @@ const stat=(label,val,sub,o={})=>`<div class="tile stat${o.act?' act':''}"${o.ac
 /* ---------- Màu gói, STT, tìm kiếm gần giống, vị trí ekip ---------- */
 const HOT=25e6,WD=['CN','T2','T3','T4','T5','T6','T7'],WDL=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
 const TKL={retail:'Dịch vụ lẻ',simple:'Simple',basic:'Basic',standard:'Standard',premium:'Premium',pre:'Pre-wedding',event:'Dịch vụ khác'};
-const SH={photo_tt:'Chụp TT',photo_ps:'Chụp PS',pre_main:'Pre chính',video_tt:'Quay TT',video_ps:'Quay PS',flycam:'Flycam',makeup:'Makeup',assistant:'Phụ show',photographer:'Chụp',secondShooter:'Chụp phụ',videographer:'Quay',retoucher:'Hậu kỳ'};
+const SH={photo_tt:'Chụp TT',photo_ps:'Chụp PS',photo_film:'Chụp film',pre_main:'Pre chính',video_tt:'Quay TT',video_ps:'Quay PS',flycam:'Flycam',makeup:'Makeup',assistant:'Phụ show',photographer:'Chụp',secondShooter:'Chụp phụ',videographer:'Quay',retoucher:'Hậu kỳ'};
 const sd=b=>b.shoot_date?iso(new Date(b.shoot_date)):'',stime=b=>b.shoot_date?p2(new Date(b.shoot_date).getHours())+':'+p2(new Date(b.shoot_date).getMinutes()):'';
 const tk=b=>b.category==='prewedding'?'pre':b.category==='event'?'event':(b.package_type==='combo'&&TIER[b.package_tier])?b.package_tier:'retail';
 const hot=b=>tk(b)==='premium'||(+b.total_amount||0)>=HOT;
@@ -1069,7 +1070,7 @@ const bHay=b=>{const c=cl(b.client_id)||{};return mkHay([cname(c),c.client_code,
 
 /* vị trí ekip theo gói */
 const ITEM_SLOT={pt:'photo_tt',pp:'photo_ps',qt:'video_tt',qp:'video_ps',qp2:'video_ps',fly:'flycam',mkc:'makeup'};
-const COMPAT={photo_ps:['photo_tt','pre_main'],photo_tt:['photo_ps'],pre_main:['photo_ps','photo_tt'],video_ps:['video_tt','flycam'],video_tt:['video_ps'],flycam:['video_ps','video_tt'],makeup:[],assistant:['photo_tt','photo_ps','video_tt','video_ps','pre_main']};
+const COMPAT={photo_ps:['photo_tt','pre_main','photo_film'],photo_tt:['photo_ps','photo_film'],photo_film:['photo_ps','photo_tt','pre_main'],pre_main:['photo_ps','photo_tt','photo_film'],video_ps:['video_tt','flycam'],video_tt:['video_ps'],flycam:['video_ps','video_tt'],makeup:[],assistant:['photo_tt','photo_ps','photo_film','video_tt','video_ps','pre_main']};
 function slotsFor(b){let r=[];
  if(b.category==='prewedding'){r=['pre_main','assistant','makeup'];if(b.shoot_mode=='film')r.push('video_ps')}
  else if(b.package_type==='combo')r=({simple:['photo_ps','photo_tt'],basic:['photo_ps','photo_tt','video_ps'],standard:['photo_ps','photo_tt','video_ps','video_ps'],premium:['photo_ps','photo_ps','photo_tt','video_ps','video_ps','flycam']})[b.package_tier]||[];
