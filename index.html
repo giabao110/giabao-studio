@@ -444,7 +444,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden><input type="file" id="fileBf" accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v128',APP_DATE='16/12/2026 17:25',CHANGES=[
+const APP_VER='v129',APP_DATE='16/12/2026 17:27',CHANGES=[
+['v129','Sau khi đăng nhập dùng cùng màn loading đỏ và hiệu ứng mờ dần như lúc mở app','16/12/2026 17:27'],
 ['v128','Chuyển loading vào app đơn giản: mờ dần mượt (bỏ hiệu ứng vòng/blur gây giật)','16/12/2026 17:25'],
 ['v127','Hiệu ứng chuyển từ loading vào app: vòng sáng thu về logo, logo phóng mờ, giao diện trượt lên rõ dần','16/12/2026 17:23'],
 ['v126','Màn hình loading nền đỏ gradient giống màn hình đăng nhập','16/12/2026 17:22'],
@@ -620,8 +621,9 @@ async function loadAs(){const M={clients:'v_assist_clients',bookings:'v_assist_b
 async function load(){if(AS)return loadAs();await Promise.all(Object.keys(D).map(async t=>{const r=await sb.from(t).select('*');if(r.error){if(t=='tax_income'){TXMISS=true;return}if(t=='contracts'){CTMISS=true;CTERR=r.error.message;return}if(t=='crew_extra'){CXMISS=true;CXERR=r.error.message;return}if(t=='cal_events'){EVMISS=true;return}toast('Lỗi tải '+t+': '+r.error.message);return}if(t=='tax_income')TXMISS=false;if(t=='contracts')CTMISS=false;if(t=='crew_extra')CXMISS=false;if(t=='cal_events')EVMISS=false;D[t]=r.data;if(t=='clients')D[t].forEach(c=>{if(SRC_LEG.has(c.source))c.source='mxh'})}))}
 
 /* ---------- Khởi động, đăng nhập, kết nối ---------- */
-const SPL0=Date.now();try{const i=document.getElementById('splimg');if(i)i.src=LOGO_W}catch(e){}
+let SPL0=Date.now();try{const i=document.getElementById('splimg');if(i)i.src=LOGO_W}catch(e){}
 let splD=0;setTimeout(()=>hideSplash(),10000);
+function newSplash(){const o=document.getElementById('splash');if(o)o.remove();document.body.insertAdjacentHTML('beforeend','<div id="splash"><img id="splimg" alt="GIABAO Wedding"><small>STUDIO FLOW</small><div class="sp"></div></div>');const i=document.getElementById('splimg');if(i)i.src=LOGO_W;splD=0;SPL0=Date.now();setTimeout(()=>hideSplash(),10000)}
 function hideSplash(){const e=document.getElementById&&document.getElementById('splash');if(!e||splD)return;splD=1;setTimeout(()=>{document.body.classList.add('enter');e.classList.add('out');setTimeout(()=>{e.remove();document.body.classList.remove('enter')},700)},Math.max(0,700-(Date.now()-SPL0)))}
 async function init(){try{await init0()}finally{hideSplash()}}
 async function init0(){
@@ -1766,7 +1768,7 @@ const A={
   try{const r=await fetch(u+'/auth/v1/settings',{headers:{apikey:k}});if(!r.ok)return e.textContent='Supabase từ chối khóa này (mã '+r.status+'). Kiểm tra lại khóa và URL.'}catch(x){return e.textContent='Không kết nối được tới URL này. Kiểm tra URL và mạng.'}
   ls.s('sf_url',u);ls.s('sf_key',k);location.reload()},
  signin:async()=>{const e=$('#err');e.textContent='';const bt=document.querySelector('.lgc .b.p'),cd=document.querySelector('.lgc'),reset=()=>{if(bt){bt.disabled=false;bt.textContent='Đăng nhập'}if(cd)cd.classList.remove('busy')};if(bt){bt.disabled=true;bt.innerHTML='<i class="spn"></i>Đang đăng nhập'}if(cd)cd.classList.add('busy');let r;try{r=await sb.auth.signInWithPassword({email:emFix($('#em').value),password:$('#pw').value})}catch(x){r={error:{message:String(x.message||x)}}}
-  if(!r.error){try{const rm=document.getElementById('rm');localStorage.setItem('gb_rm',rm&&!rm.checked?'0':'1');if(rm&&!rm.checked)localStorage.removeItem('gb_email')}catch(x){}let ov=null;try{document.body.insertAdjacentHTML('beforeend',`<div id="ldov"><img src="${LOGO_W}" alt=""><div class="ldbar"><i></i></div><p>Đang vào Studio Flow…</p></div>`);ov=document.getElementById('ldov')}catch(x){}const t0=Date.now();try{await init()}finally{const w=Math.max(0,900-(Date.now()-t0));setTimeout(()=>{if(ov){ov.classList.add('out');setTimeout(()=>ov.remove(),520)}},w)}return}reset();const m=r.error.message||'';
+  if(!r.error){try{const rm=document.getElementById('rm');localStorage.setItem('gb_rm',rm&&!rm.checked?'0':'1');if(rm&&!rm.checked)localStorage.removeItem('gb_email')}catch(x){}try{newSplash()}catch(x){}await init();return}reset();const m=r.error.message||'';
   e.textContent=/invalid login/i.test(m)?'Sai email hoặc mật khẩu, hoặc tài khoản chưa được tạo trong Supabase.':/not confirmed/i.test(m)?'Email chưa được xác nhận. Vào Supabase → Authentication → Users, mở tài khoản và xác nhận email.':/fetch|network|failed/i.test(m)?'Không kết nối được Supabase. Kiểm tra Project URL (bấm "Đổi URL / key") và mạng.':'Lỗi: '+m;if(/fetch|network|failed/i.test(m)){const g=$('#cfgbtn');if(g)g.hidden=false}},
  logout:async()=>{if(sb){await sb.auth.signOut()}location.reload()},
  backup:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='giabao-backup-'+today()+'.json';a.click()},
