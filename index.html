@@ -444,7 +444,8 @@ nav button.on .ic{animation:none!important}
 <input type="file" id="fileIn" multiple accept=".pdf,.doc,.docx" hidden><input type="file" id="fileBf" accept=".pdf,.doc,.docx" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js"></script>
 <script>
-const APP_VER='v131',APP_DATE='16/12/2026 18:13',CHANGES=[
+const APP_VER='v132',APP_DATE='18/12/2026 14:29',CHANGES=[
+['v132','Báo giá Pre-wedding: sau gói chụp hiện Trọn gói bao gồm, Sản phẩm, Tặng kèm và ghi chú cuối; gói Studio không có xe di chuyển','18/12/2026 14:29'],
 ['v131','Tạo/sửa show: mục Quà tặng thêm cho khách dưới Ưu đãi (nhập giá trị hoặc để trống = miễn phí), hiện trong chi tiết show','16/12/2026 18:13'],
 ['v130','Giờ chụp mặc định khi tạo show là 12:00','16/12/2026 17:36'],
 ['v129','Sau khi đăng nhập dùng cùng màn loading đỏ và hiệu ứng mờ dần như lúc mở app','16/12/2026 17:27'],
@@ -574,10 +575,14 @@ ROLE_SEL={photo_tt:'Chụp truyền thống',photo_ps:'Chụp phóng sự',photo
 ROLE={...ROLE_SEL,photographer:'Chụp',secondShooter:'Chụp phụ',videographer:'Quay',retoucher:'Hậu kỳ'},
 TABS={calendar:'Lịch show',clients:'Khách hàng',crew:'Thợ',tools:'Công cụ',progress:'Tiến độ ảnh',revenue:'Doanh thu'},ICON={calendar:'calendar',clients:'users',contracts:'file-text',crew:'clapperboard',progress:'images',revenue:'wallet',tools:'wrench'};
 const WD_COMBO={full:{simple:10e6,basic:16e6,standard:21.5e6,premium:32e6},half:{simple:8e6,basic:12.5e6,standard:16e6,premium:25e6}};
-const incKind=x=>/^(Tặng|Hỗ trợ|Highlight)/.test(x)?'g':/^(Hình|Video)/.test(x)?'p':/^\d+ (chụp|quay)/.test(x)?'c':'n',
- incLi=x=>`<li class="k${incKind(x)}">${esc(x)}</li>`,
- incTxt=x=>{const k=incKind(x);return k=='g'?'   * '+x:k=='p'?'       '+x:'   – '+x};
-const INCLB={c:'SỐ LƯỢNG MÁY',p:'SẢN PHẨM',g:'TẶNG VÀ HỖ TRỢ'};
+const incKind=x=>/^\u200B/.test(x)?'i':/^\u200C/.test(x)?'p':/^\u200D/.test(x)?'g':/^(Tặng|Hỗ trợ|Highlight)/.test(x)?'g':/^(Hình|Video)/.test(x)?'p':/^\d+ (chụp|quay)/.test(x)?'c':'n',
+ incS=x=>String(x).replace(/[\u200B-\u200D]/g,''),
+ incLi=x=>`<li class="k${incKind(x)}">${esc(incS(x))}</li>`,
+ incTxt=x=>{const k=incKind(x),y=incS(x);return k=='g'?'   * '+y:k=='p'?'       '+y:'   – '+y};
+const INCLB={c:'SỐ LƯỢNG MÁY',i:'TRỌN GÓI BAO GỒM',p:'SẢN PHẨM',g:'TẶNG VÀ HỖ TRỢ'};
+const PRE_I=['2 Váy cưới & 2 vest (đổi sang váy cưới & vest thời trang +2.000.000 – 6.000.000)','2 Máy chụp ảnh (chụp chính & trợ lý)','1 Makeup, hỗ trợ cô dâu trong buổi chụp','1 Hoa tươi cầm tay & phụ kiện','Xe 7 chỗ di chuyển qua các điểm chụp','1 Trang phục thời trang (khách tự chuẩn bị)'].map(x=>'\u200B'+x),PRE_P=['50 Hình retouch kèm file gốc đã chọn lọc','1 Hình cổng có khung 60x90cm','1 Album Photobook 30 trang, 25x35cm'].map(x=>'\u200C'+x),PRE_G=['1 Video Slideshow + 1 USB','15 Hình 13x18cm trang trí bàn gallery','1 Hộp gỗ đựng album Photobook (khắc tên)'].map(x=>'\u200D'+x),
+ PRE_FOOT=['Chưa bao gồm phí vào cổng các địa điểm chụp, ngoại cảnh (nếu có)','Makeup tại studio, nếu makeup tại nhà khách hỗ trợ thêm phí di chuyển','Hình & video hoàn tất từ 15–30 ngày, gửi qua Google Drive'];
+const preInc=k=>[...PRE_I.filter(x=>!(k=='studio'&&/Xe 7 chỗ/.test(x))),...PRE_P,...PRE_G];
 function incHtml(arr){let last='';return arr.map(x=>{const k=incKind(x),h=INCLB[k]&&k!=last?`<li class="kl">${INCLB[k]}</li>`:'';if(INCLB[k])last=k;return h+incLi(x)}).join('')}
 function comboInc(t,s){const f=s=='full',ps=f?'300–400':'200–300',pp=f?'600–800':'400–600',vb=f?'4–6':'3–4',vs=f?'4–8':'3–6',vp=f?'6–8':'4–6',a='1 chụp truyền thống',h='Hình TT cân chỉnh màu sắc';
  if(t=='simple')return[a,'1 chụp phóng sự',h,`Hình PS ${ps} tấm retouch`];
@@ -1374,15 +1379,15 @@ const isPerCam=k=>WEXTRA.some(x=>x[0]==k),
  iQty=(l,i)=>i.qty*(isPerCam(i.k)?camEff(l,i):1);
 const qLinePrice=l=>(l.manual!=null&&l.manual!=='')?+l.manual:basePrice(l)+l.items.reduce((s,i)=>s+i.price*iQty(l,i),0);
 const qTitle=l=>(l.when?l.when+' — ':'')+(l.category=='prewedding'?(isDL(l.package_tier)?'Pre-wedding · ':'Pre-wedding Sài Gòn · ')+pkgLabel(l):pkgLabel(l));
-const qInc=l=>{const a=l.category=='event'?((EVT[l.package_tier]||[])[2]||[]):l.category=='prewedding'?[(PRE[l.package_tier]||[])[3]].filter(Boolean):l.package_type==='combo'?comboInc(l.package_tier,l.session):[],ex=l.category=='wedding'&&l.package_type!=='combo';
+const qInc=l=>{const a=l.category=='event'?((EVT[l.package_tier]||[])[2]||[]):l.category=='prewedding'?[(PRE[l.package_tier]||[])[3],...preInc(l.package_tier)].filter(Boolean):l.package_type==='combo'?comboInc(l.package_tier,l.session):[],ex=l.category=='wedding'&&l.package_type!=='combo';
  return[...a,...l.items.filter(i=>!isXtra(i)).map(i=>(ex?'':'Thêm: ')+i.name+(iQty(l,i)>1?' x'+iQty(l,i):'')+' — '+vnd(i.price*iQty(l,i)))]};
 const qPool=()=>QD.category=='prewedding'?PEXTRA.filter(x=>(x[0]=='pdln')==(QD.region=='dl')).map(([k,name,price])=>({k,name,price})):QD.category=='event'?[]:[...RETAIL.map(r=>({k:r[0],name:r[1],price:QD.session=='half'?r[3]:r[2]})),...WEXTRA.map(([k,name,price])=>({k,name,price}))];
-function mShow(c,b,K){const its=Array.isArray(b.items)?b.items:[],base=basePrice(b),isD=i=>i.k=='disc'||i.k=='pdisc',inc=b.category=='prewedding'?[(PRE[b.package_tier]||[])[3]].filter(Boolean):b.package_type==='combo'?comboInc(b.package_tier,b.session):[];
+function mShow(c,b,K){const its=Array.isArray(b.items)?b.items:[],base=basePrice(b),isD=i=>i.k=='disc'||i.k=='pdisc',inc=b.category=='prewedding'?[(PRE[b.package_tier]||[])[3],...preInc(b.package_tier)].filter(Boolean):b.package_type==='combo'?comboInc(b.package_tier,b.session):[];
  const reg=its.filter(i=>!isD(i)&&!isXtra(i)),xt=its.filter(i=>!isD(i)&&isXtra(i)),ds=its.filter(isD),q=i=>+i.qty||1,
   lines=[{title:pkgLabel(b)+(b.shoot_date?' · '+fD(b.shoot_date):''),price:base||null,inc},...reg.map(i=>({title:i.name+(q(i)>1?' x'+q(i):''),price:(+i.price||0)*q(i),inc:[]}))],
   rows=[...ds.map(i=>({label:i.name,amt:(+i.price||0)*q(i)})),...xt.map(i=>({label:(/^Phát sinh/i.test(i.name)?'':'Phát sinh · ')+i.name+(q(i)>1?' x'+q(i):''),amt:(+i.price||0)*q(i)}))],
   sub=lines.reduce((z,l)=>z+(l.price||0),0);
- return{sign:K.sign,customer:cname(c),sub:b.location||'',lines,subtotal:sub,disc:0,rows,pct:0,total:+b.total_amount||0,note:'',valid:0,foot:ds.length&&xt.length?['Ưu đãi chỉ áp dụng cho gói combo và dịch vụ lẻ. Phí phát sinh tính sau ưu đãi']:[]}}
+ return{sign:K.sign,customer:cname(c),sub:b.location||'',lines,subtotal:sub,disc:0,rows,pct:0,total:+b.total_amount||0,note:'',valid:0,foot:[...(b.category=='prewedding'?PRE_FOOT:[]),...(ds.length&&xt.length?['Ưu đãi chỉ áp dụng cho gói combo và dịch vụ lẻ. Phí phát sinh tính sau ưu đãi']:[])]}}
 function mList(kind){const K=tcfg(),base={sign:K.sign,sub:'',subtotal:0,disc:0,pct:0,total:0,note:'',valid:0,noTotal:true,head:'BẢNG GIÁ',foot:[]};
  if(kind=='wd_full'||kind=='wd_half'){const s=kind=='wd_full'?'full':'half';return{...base,customer:'Combo ngày cưới · '+(s=='full'?'cả ngày':'nửa ngày'),lines:Object.keys(TIER).map(k=>({title:'Combo '+TIER[k],price:WD_COMBO[s][k],inc:comboInc(k,s)}))}}
  if(kind=='event')return{...base,customer:'Dịch vụ lẻ 1 buổi',sub:'Event, thôi nôi, sinh nhật…',lines:Object.values(EVT).map(e=>({title:e[0]+' · 1 máy',price:e[1],inc:e[2]})),foot:EVT_FOOT};
@@ -1399,7 +1404,7 @@ function qPay(total){const n=+QT.inst||0,S=PAYSET[n];if(!S||!(total>0))return[];
 function qModel(){const K=tcfg(),c=cl(QT.cid),lines=QT.lines.map(l=>({title:qTitle(l),price:qElig(l),inc:qInc(l)})),elig=lines.reduce((z,l)=>z+(l.price||0),0),pct=+QT.pct||0,fx=+QT.disc||0,pp=+QT.pp||0,pn=(QT.pn||'').trim(),pt=(QT.pt||'').trim();
  let rem=elig;const dl=[];[[pct?'Ưu đãi '+pct+'%':'',Math.round(elig*pct/100/1000)*1000],[fx?(pct?'Giảm thêm':'Ưu đãi'):'',fx],[pp||pn?'Chiết khấu planner'+(pn?' · '+pn:'')+(pp?' '+pp+'%':''):'',Math.round(elig*pp/100/1000)*1000]].forEach(([label,amt])=>{const a=Math.min(rem,amt);if(label&&a>0){dl.push({label,amt:a});rem-=a}});
  const disc=dl.reduce((z,x)=>z+x.amt,0),ex=QT.lines.flatMap(l=>l.items.filter(isXtra).map(i=>({label:(i.k=='custom'||/^Phát sinh/i.test(i.name)?'':'Phát sinh · ')+i.name+(i.note?' — '+i.note:'')+(iQty(l,i)>1?' x'+iQty(l,i):''),amt:i.price*iQty(l,i)}))).filter(x=>x.amt),exT=ex.reduce((z,x)=>z+x.amt,0),total=Math.max(0,elig-disc+exT);
- return{sign:K.sign,customer:(QT.name||'').trim()||(c?cname(c):''),sub:'',lines,subtotal:elig,disc,dl,rows:[...dl.map(x=>({label:x.label,amt:-x.amt})),...ex],pct:fx?0:pct,total,pay:qPay(total),note:(QT.note||'').trim(),valid:+QT.valid||0,foot:[...(QT.lines.some(l=>l.category=='event')?EVT_FOOT:[]),...(disc&&exT?['Ưu đãi chỉ áp dụng cho gói combo và dịch vụ lẻ. Phí phát sinh, phí tỉnh, phụ phí, nâng cấp 4K tính sau ưu đãi']:[]),...(pt?['Chiết khấu planner'+(pn?' '+pn:'')+': '+pt]:[])]}}
+ return{sign:K.sign,customer:(QT.name||'').trim()||(c?cname(c):''),sub:'',lines,subtotal:elig,disc,dl,rows:[...dl.map(x=>({label:x.label,amt:-x.amt})),...ex],pct:fx?0:pct,total,pay:qPay(total),note:(QT.note||'').trim(),valid:+QT.valid||0,foot:[...(QT.lines.some(l=>l.category=='event')?EVT_FOOT:[]),...(QT.lines.some(l=>l.category=='prewedding')?PRE_FOOT:[]),...(disc&&exT?['Ưu đãi chỉ áp dụng cho gói combo và dịch vụ lẻ. Phí phát sinh, phí tỉnh, phụ phí, nâng cấp 4K tính sau ưu đãi']:[]),...(pt?['Chiết khấu planner'+(pn?' '+pn:'')+': '+pt]:[])]}}
 const dLab=M=>'Ưu đãi'+(M.pct?' '+M.pct+'%':''),dls=M=>M.dl||(M.disc?[{label:dLab(M),amt:M.disc}]:[]),rowsOf=M=>M.rows||dls(M).map(x=>({label:x.label,amt:-x.amt})),sg=n=>(n<0?'-':'+')+vnd(Math.abs(n));
 const isXtra=i=>i.k=='custom'||WEXTRA.some(x=>x[0]==i.k)||PEXTRA.some(x=>x[0]==i.k),qElig=l=>Math.max(0,qLinePrice(l)-l.items.filter(isXtra).reduce((z,i)=>z+i.price*iQty(l,i),0));
 function quoteTextM(M){const o=[M.sign+' — '+(M.head||'BÁO GIÁ')];if(M.customer)o.push((M.noTotal?'':'Khách: ')+M.customer);if(M.sub)o.push((M.noTotal?'':'Địa điểm: ')+M.sub);o.push('');
@@ -1412,7 +1417,7 @@ function qHtml(M){const head=`<div class="qh"><div><small>${esc(M.head||'BẢNG 
 ${M.noTotal?'':`<div class="qs">${rowsOf(M).length?`<div><span>Tạm tính</span><b>${vnd(M.subtotal)}</b></div>${rowsOf(M).map(x=>`<div><span>${esc(x.label)}</span><b>${sg(x.amt)}</b></div>`).join('')}`:''}<div class="qtot"><span>Tổng cộng</span><b>${vnd(M.total)}</b></div></div>${M.pay&&M.pay.length?`<div class="qpay"><h4>Các đợt thanh toán</h4>${M.pay.map(p=>`<div><span>${esc(p.label)}</span><b>${vnd(p.amt)}</b></div>`).join('')}</div>`:''}`}${M.note?`<p class="qn">${esc(M.note)}</p>`:''}${(M.foot||[]).map(x=>`<p class="qn">*${esc(x)}</p>`).join('')}${M.valid?`<p class="qn mono">BÁO GIÁ CÓ HIỆU LỰC ${M.valid} NGÀY</p>`:''}</div></div>`}
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function quoteImgM(M,type){const W=900,P=56,F='Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif',FD='Inter,-apple-system,"Helvetica Neue",sans-serif',cv=document.createElement('canvas');cv.width=W;let g=cv.getContext('2d');try{await document.fonts.load('600 24px Inter')}catch(e){}const lg=await loadImg(LOGO_W);
- g.font='400 21px '+F;const bl=M.lines.map(l=>({l,inc:(l.inc||[]).reduce((a,x)=>{const k=incKind(x),ind=k=='p'?26:0;if(INCLB[k]&&(a.filter(r=>r.k!='lab').slice(-1)[0]||{}).k!=k)a.push({t:INCLB[k],k:'lab',x:-8,gap:a.length?12:0});const ws=wrapT(g,(k=='g'?'* ':k=='p'?'':'– ')+x,W-2*P-24-ind);ws.forEach((w,i)=>a.push({t:w,k,x:ind+(i&&k!='p'?16:i?14:0),gap:0}));return a},[])})),nl=M.note?wrapT(g,M.note,W-2*P):[],ft=(M.foot||[]).reduce((a,x)=>a.concat(wrapT(g,'*'+x,W-2*P)),[]);
+ g.font='400 21px '+F;const bl=M.lines.map(l=>({l,inc:(l.inc||[]).reduce((a,x)=>{const k=incKind(x),ind=k=='p'?26:0;if(INCLB[k]&&(a.filter(r=>r.k!='lab').slice(-1)[0]||{}).k!=k)a.push({t:INCLB[k],k:'lab',x:-8,gap:a.length?12:0});const ws=wrapT(g,(k=='g'?'* ':k=='p'?'':'– ')+incS(x),W-2*P-24-ind);ws.forEach((w,i)=>a.push({t:w,k,x:ind+(i&&k!='p'?16:i?14:0),gap:0}));return a},[])})),nl=M.note?wrapT(g,M.note,W-2*P):[],ft=(M.foot||[]).reduce((a,x)=>a.concat(wrapT(g,'*'+x,W-2*P)),[]);
  const H=200+bl.reduce((s,b)=>s+62+b.inc.reduce((z,r)=>z+29+r.gap,0)+18,0)+(M.noTotal?0:(rowsOf(M).length?rowsOf(M).length*38+46:0)+90)+(nl.length?nl.length*28+24:0)+(ft.length?ft.length*28+16:0)+(M.pay&&M.pay.length?60+M.pay.length*40:0)+(M.valid?44:0)+56;const S=Math.max(2,Math.min(3,Math.sqrt(14e6/(W*H))));cv.width=Math.round(W*S);cv.height=Math.round(H*S);g=cv.getContext('2d');g.scale(S,S);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  g.fillStyle='#FAF8F5';g.fillRect(0,0,W,H);g.fillStyle='#2A2420';g.fillRect(0,0,W,170);g.fillStyle='#C9A66B';g.fillRect(0,170,W,4);
  const lh=96,lw=lh*lg.width/lg.height;g.drawImage(lg,W-P-lw,37,lw,lh);
